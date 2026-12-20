@@ -14,11 +14,8 @@ obtain.
 | an HTML page without any visual (svg, img, canvas, table, or an element carrying `data-figure`) | block |
 | no `data-eli="lambda"` surface or no `data-eli="initiate"` zoom  | warning |
 | no TL;DR: no element carrying `data-tldr`                         | warning |
-| a script, stylesheet or image loaded from the network            | warning: not self-contained |
 | a surface over SURFACE_MAX_WORDS words                           | warning: move the rest down a level |
 | an abbreviation that nothing in the page defines                 | warning, listing them |
-| more than PROSE_PER_VISUAL paragraphs per visual                 | warning |
-| a local image over 1 MB that git does not track yet              | warning |
 | `<!-- eli: exemption — reason -->` in its first five lines       | nothing |
 
 A missing level warns and never blocks: it does not make a document wrong, and two
@@ -71,8 +68,6 @@ EXCLUDED_FOLDERS = {"node_modules", ".venv", "venv", "site-packages", ".git", "_
                     "plans", "drafts", "brouillons", "figures"}
 REQUIRED = ("lambda", "initiate")
 EXEMPTION_LINES = 5
-PROSE_PER_VISUAL = 4
-IMAGE_MAX_BYTES = 1_000_000
 SURFACE_MAX_WORDS = 300
 # Abbreviations a reader of any background knows. ELI is this plugin's own vocabulary
 # (ELI5, ELI-lambda...), which every document made from its template carries.
@@ -86,10 +81,6 @@ _EXEMPTION = re.compile(r"^\s*<!--\s*(?:eli\s*:\s*(?:exemption|d[ée]rogation)|v
                         r"|visuel\s*:\s*d[ée]rogation)\s*[—–-]\s*(.+?)\s*-->\s*$", re.IGNORECASE)
 _FIGURE = re.compile(r"<(?:svg|img|canvas|table)\b", re.IGNORECASE)
 _MERMAID = re.compile(r"class\s*=\s*[\"'][^\"']*\bmermaid\b", re.IGNORECASE)
-_EXTERNAL = re.compile(r"<(?:script|img|link|iframe)\b[^>]*?\b(?:src|href)\s*=\s*[\"']"
-                       r"((?:https?:)?//[^\"']+)", re.IGNORECASE)
-_PARAGRAPH = re.compile(r"<p\b", re.IGNORECASE)
-_LOCAL_IMAGE = re.compile(r"<img\b[^>]*?\bsrc\s*=\s*[\"']([^\"'#?:]+)[\"']", re.IGNORECASE)
 # 2 to 5 capitals (digits allowed after the first), an optional plural; not glued to a
 # word, not a file name (CLAUDE.md), not an id (EX-R-04, PR-02).
 _ABBREVIATION = re.compile(r"(?<![\w.-])([A-Z][A-Z0-9]{1,6})(?:s|['\u2019]s)?"
@@ -261,30 +252,6 @@ def missing_levels(text: str) -> str | None:
     return "no " + ", ".join(f'data-eli="{level}"' for level in missing) + " in it"
 
 
-def _tracked_by_git(path: Path) -> bool:
-    try:
-        return subprocess.run(["git", "-C", str(path.parent), "ls-files", "--error-unmatch",
-                               "--", path.name], capture_output=True, timeout=5,
-                              check=False).returncode == 0
-    except (OSError, subprocess.SubprocessError):
-        return False
-
-
-def heavy_images(text: str, folder: Path) -> list[tuple[str, int]]:
-    """Local images over IMAGE_MAX_BYTES that git does not track yet: a new one is
-    said when the document references it, a committed one is left."""
-    found = []
-    for src in dict.fromkeys(_LOCAL_IMAGE.findall(text)):
-        image = folder / src
-        try:
-            size = image.stat().st_size
-        except OSError:
-            continue
-        if size > IMAGE_MAX_BYTES and not _tracked_by_git(image):
-            found.append((src, size))
-    return found
-
-
 def verdict(path: Path, text: str) -> tuple[str, str]:
     """("ok" | "warning" | "block" | "exempt", reason) for a covered document."""
     reason = exemption(text)
@@ -308,10 +275,6 @@ def verdict(path: Path, text: str) -> tuple[str, str]:
         reasons.append("no TL;DR (an element with data-tldr): open the surface on one to three "
                        "sentences that are enough by themselves, each decision with its "
                        "problem, its recommendation and what applies without an answer")
-    external = list(dict.fromkeys(_EXTERNAL.findall(text)))
-    if external:
-        shown = ", ".join(external[:3]) + (" ..." if len(external) > 3 else "")
-        reasons.append(f"not self-contained, it loads from the network: {shown}")
     if markers.surface_words > SURFACE_MAX_WORDS:
         reasons.append(f"the surface (data-eli=\"lambda\") holds {markers.surface_words} words, "
                        f"over {SURFACE_MAX_WORDS}: keep on it the promise, the TL;DR and one "
@@ -325,13 +288,6 @@ def verdict(path: Path, text: str) -> tuple[str, str]:
                        "Explain each one where it first appears, as <span class=\"term\" "
                        "tabindex=\"0\" data-def=\"what it means\">HUD</span> (or <abbr "
                        "title=\"...\">), or write the plain words instead")
-    paragraphs = len(_PARAGRAPH.findall(text))
-    if paragraphs > PROSE_PER_VISUAL * figures:
-        reasons.append(f"{paragraphs} paragraphs for {figures} visual(s), more than "
-                       f"{PROSE_PER_VISUAL} per visual: draw the rest")
-    for src, size in heavy_images(text, path.parent):
-        reasons.append(f"{src} weighs {size / 1e6:.1f} MB, over {IMAGE_MAX_BYTES / 1e6:.0f} MB: "
-                       f"render it smaller")
     return ("warning", "; ".join(reasons)) if reasons else ("ok", "")
 
 

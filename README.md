@@ -51,7 +51,7 @@ to get into, so eli gives Claude and you a shared vocabulary of named levels (EL
 | the **eli** output style | the levels, how to pick one, the order of a reply (the decision, the verdict or the answer first, then the shortest chain of steps to it), a TL;DR that stands on its own, a question asked one at a time with its options as a fork, a report filtered down to what changes what you do, sentences that stand alone, technical words kept as the code spells them and never translated word for word, the forms (diagram before prose, tables for comparisons), the level line, and the rules of a command you must run (alone in its block, on the machine it names) |
 | the **`eli:documents`** skill | how a document carries the levels, with a ready template: a one-screen surface, zooms as wide as the page, light and dark, phone width, keyboard, links that open a precise level (`#a-2`) |
 | the **`eli:figures`** skill | how to draw: what to show or hide at each level, five forms (chain, branch, cycle, lanes, map), six shapes and five colours that are their own legend, a template, a gallery, and `render.py`, which captures every level and measures what a reader would trip on |
-| the **eli-document** check | sends the session back to a document it just wrote when it is Markdown or has no visual, and warns when it lacks its levels or its TL;DR, loads from the network, has a surface over 300 words, uses an abbreviation it never explains, or holds too much prose per picture |
+| the **eli-document** check | sends the session back to a document it just wrote when it is Markdown or has no visual, and warns when it lacks its levels or its TL;DR, has a surface over 300 words, or uses an abbreviation it never explains |
 
 It pairs well with [docpin](https://github.com/elphono/docpin), which lets you pin notes on the
 documents a session writes and sends them back to it. The template is built to work under
@@ -96,10 +96,8 @@ checked.
 | Markdown, or an HTML page with no visual (`svg`, `img`, `canvas`, `table`, an eli figure with `data-figure`) | **blocked**: the session reworks it before moving on |
 | no ELI-lambda surface or no ELI-initiate zoom (`data-eli` attributes, never the text) | warning |
 | no TL;DR (a `data-tldr` attribute) | warning |
-| loads a script, a stylesheet or an image from the network | warning |
 | a surface over 300 words (the text shown in `data-eli="lambda"`) | warning, with the count |
 | an abbreviation (`HUD`, `MIDI`) that no `data-def` or `abbr title` explains anywhere in the page; code, common ones (OK, PDF, URL, USB) and words in capitals for emphasis are left alone | warning, listing them |
-| more than 4 paragraphs per visual, or a new image over 1 MB | warning |
 
 `touch ~/.claude/eli-off` turns the check off on a machine. A page whose form is justified, such
 as a transcript, opts out with this in its first five lines:

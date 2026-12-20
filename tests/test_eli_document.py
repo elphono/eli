@@ -26,7 +26,6 @@ HOOK = REPO / "hooks" / "eli-document.py"
 TEMPLATE = REPO / "skills" / "documents" / "template.html"
 
 SVG = '<svg viewBox="0 0 10 10"><rect width="5" height="5"/></svg>'
-# No <p> in it: the paragraph count stays the one each test sets.
 TLDR = '<section data-tldr><b>TL;DR</b> what was found, and what applies without an answer.</section>'
 BOTH = f'<main data-eli="lambda">{TLDR}{SVG}</main><dialog id="z-1" data-eli="initiate"><p>zoom</p></dialog>'
 ONLY_LAMBDA = f'<main data-eli="lambda">{TLDR}{SVG}</main><dialog id="z-1"><p>zoom</p></dialog>'
@@ -298,29 +297,6 @@ def test_an_html_page_without_a_visual_is_blocked(tmp_path, body):
 def test_each_kind_of_visual_counts(tmp_path, visual):
     body = f'<main data-eli="lambda">{TLDR}{visual}</main><dialog data-eli="initiate"></dialog>'
     assert run(written(tmp_path, "docs/v.html", page(body))) is None
-
-
-def test_a_page_that_loads_from_the_network_warns(tmp_path):
-    body = BOTH + '<script src="https://cdn.example.org/lib.js"></script>'
-    said = run(written(tmp_path, "docs/net.html", page(body)))
-    assert said is not None and "loads from the network: https://cdn.example.org/lib.js" in said
-
-
-def test_more_than_four_paragraphs_per_visual_warns(tmp_path):
-    assert run(written(tmp_path, "docs/p.html", page(BOTH + "<p>x</p>" * 3))) is None   # BOTH holds one already
-    said = run(written(tmp_path, "docs/p.html", page(BOTH + "<p>x</p>" * 4)))
-    assert said is not None and "5 paragraphs for 1 visual(s)" in said
-
-
-def test_a_heavy_image_warns_until_git_tracks_it(tmp_path):
-    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
-    (tmp_path / "docs").mkdir()
-    (tmp_path / "docs" / "big.png").write_bytes(b"0" * 1_000_001)
-    body = BOTH + '<img src="big.png" alt="">'
-    said = run(written(tmp_path, "docs/i.html", page(body)))
-    assert said is not None and "big.png weighs 1.0 MB" in said
-    subprocess.run(["git", "-C", str(tmp_path), "add", "docs/big.png"], check=True)
-    assert run(written(tmp_path, "docs/i.html", page(body))) is None
 
 
 def test_the_off_switch_silences_it_and_only_it_does(tmp_path):

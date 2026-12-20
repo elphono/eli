@@ -7,7 +7,7 @@ vitrine ; ce fichier est le mode d'emploi de qui modifie le dépôt.
 
 | Pièce | Fichier | Testée par |
 |---|---|---|
-| le style de réponse : le niveau (jusqu'où descendre) et l'ordre des idées (la destination d'abord, puis la chaîne la plus courte), les formes, l'écriture, les commandes | `output-styles/eli.md` (270 lignes au plus : il est renvoyé à chaque requête) | `tests/test_plugin.py` (chaque règle lue là où elle vit, absence de section de fin, plafond de lignes) |
+| le style de réponse : le niveau (jusqu'où descendre) et l'ordre des idées (la destination d'abord, puis la chaîne la plus courte), les formes, l'écriture, les commandes | `output-styles/eli.md` (160 lignes au plus : il est renvoyé à chaque requête) | `tests/test_plugin.py` (chaque règle lue là où elle vit, absence de section de fin, plafond de lignes) |
 | le skill `eli:documents` et son gabarit | `skills/documents/` | `tests/test_plugin.py` (arbre du gabarit, largeur d'un zoom), `tests/test_figures.py` (rendu sans défaut, surface d'un écran) |
 | le skill `eli:figures` : gabarit, galerie des formes, `render.py` | `skills/figures/` | `tests/test_figures.py` |
 | le contrôle des documents (HTML, visuels, niveaux, surface, sigles) | `hooks/eli-document.py`, déclaré par `hooks/hooks.json` | `tests/test_eli_document.py` |
@@ -19,9 +19,9 @@ fichier et les messages de commit sont en français.
 **Invariants** :
 
 - le contrôle **bloque** (sortie 2) un document Markdown ou une page sans visuel (`svg`, `img`,
-  `canvas`, `table`, ou un élément `data-figure`), et **avertit** pour le reste : niveaux, TL;DR,
-  réseau, surface de plus de `SURFACE_MAX_WORDS` mots, sigles qu'aucun `data-def` ni
-  `abbr[title]` n'explique, prose par visuel. Il ne sort jamais autrement qu'en 0 ou 2 : un
+  `canvas`, `table`, ou un élément `data-figure`), et **avertit** pour quatre choses seulement :
+  niveaux, TL;DR, surface de plus de `SURFACE_MAX_WORDS` mots, sigles qu'aucun `data-def` ni
+  `abbr[title]` n'explique. Il ne sort jamais autrement qu'en 0 ou 2 : un
   contrôle cassé ne doit jamais casser une session. Il remplace le plugin visual-first de
   docpin, dont il accepte les marqueurs de dérogation ;
 - niveaux, figures et définitions se lisent dans les attributs (html.parser), jamais dans le
@@ -53,7 +53,7 @@ fichier et les messages de commit sont en français.
 Vérifier avant de pousser :
 
 ```bash
-uv sync --locked && uv run playwright install chromium
+uv sync --locked && uv run playwright install chromium   # Ubuntu 26.04 : préfixer PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64, Playwright 1.58 n'y sait pas installer Chromium
 uv run pytest -q
 uv run ruff check hooks tests tools skills
 uv run python skills/figures/render.py skills/documents/template.html skills/figures/template.html skills/figures/forms.html --out /tmp/eli-render
@@ -70,6 +70,15 @@ là où Playwright est installé ; Chromium s'installe une fois par `uvx playwri
 verdict vont en tête, et un choix fait à sa place qui dépend de ce que lui seul sait y est
 signalé. Restent les règles des commandes, antérieures à la section.
 `test_the_style_carries_no_80_20_section` et les graders `no-80-20-section` fixent l'absence.
+
+**Moins, c'est mieux.** Le style a été ramené de 241 à environ 150 lignes : il est
+renvoyé à chaque requête, et chaque règle répétée y diluait les autres. Sont partis
+l'auto-contrôle final (il redisait les règles), la section « What these rules are not »
+(réduite à une phrase), la table des symboles, les répétitions entre TL;DR, question et
+embranchement. Le contrôle a perdu trois avertissements qui ne changeaient presque jamais un
+document : chargement réseau, prose par visuel, image de plus de 1 Mo non suivie par git. Le
+TL;DR est resté : c'est le seul mécanisme qui tient « la destination d'abord » dans un
+document. Une règle gardée se raccourcit, elle ne se retire pas : chacune a un incident derrière.
 
 **Les évaluations** (`evals/`, `claude plugin eval`) mesurent qu'une session neuve suit la règle :
 une demande de dessin donne une page de figure sous `docs/`, jamais un dessin ASCII
