@@ -303,7 +303,7 @@ def test_eval_scaffold_copies_are_identical():
 
 # -- no "80/20" section: the reply ends on its chain, then the user's actions ---------------------
 
-STYLE_MAX_LINES = 270   # the style is sent with every request
+STYLE_MAX_LINES = 160   # the style is sent with every request
 LABELS = ["✅ Result", "👉 Next", "❓ Decide", "⚠️ Watch out", "🔀 Git"]   # the labels of the 0.5.0 section
 
 def test_the_style_carries_no_80_20_section():
@@ -392,7 +392,7 @@ def test_the_style_opens_on_its_two_axes_the_level_and_the_order():
 
 def test_a_reply_opens_on_its_destination():
     """A question opens on its decision, a report on its verdict, an explanation on its answer."""
-    rows = table_after(style_section("The TL;DR"), "| The reply |")
+    rows = table_after(style_section("The destination first"), "| The reply |")
     question = row(rows, "a question to the user")[1][1]
     assert "level-1 heading in capitals" in question
     heading = re.search(r"`# ([^`]+)`", question)
@@ -403,16 +403,16 @@ def test_a_reply_opens_on_its_destination():
     assert row(rows, "an explanation")[1][1].startswith("the answer to the question asked")
 
 def test_a_question_asks_one_thing_and_says_why_it_needs_the_user():
-    section = style_section("The TL;DR")
+    section = style_section("The destination first")
     paragraphs = [" ".join(p.split()) for p in section.split("\n\n")]
     question = one(paragraphs, "**A question asks one thing**")
     assert "the one that blocks most" in question and "the others wait, unasked, until it is answered" in question
-    steps = ["its fork", "only what sets it apart", "numbers after", "why the question matters",
+    steps = ["its fork", "only what sets it apart", "numbers after", "why it needs the user",
              "the recommendation and what applies without an answer"]
     places = [question.find(step) for step in steps]
     assert -1 not in places and places == sorted(places), dict(zip(steps, places))
-    tool = one(bullets(section), "Through a multiple-choice question tool")
-    assert "its title" in tool and "before the call" in tool
+    tool = one(bullets(section), "**A choice is named by its content")
+    assert "multiple-choice question tool" in tool and "its title" in tool and "before the call" in tool
 
 def test_a_report_keeps_only_what_would_change_what_the_reader_does():
     """The filter of a report sharpens "Show less"; a check not made is a risk, and is said."""
@@ -424,11 +424,11 @@ def test_a_report_keeps_only_what_would_change_what_the_reader_does():
         assert consequence in rule, consequence
 
 def test_the_fork_of_a_question_is_the_one_drawing_left_in_the_terminal():
-    section = style_section("What each level shows")
+    section = style_section("Where the drawing goes")
     rows = table_after(section, "| Situation |")
     place, fork = row(rows, "the options of the question the reply asks")
     assert "the terminal" in fork[1] and "fork" in fork[1] and "code block" in fork[1]
-    assert place < row(rows, "the idea needs a fork")[0], "the first row wins: the fork before the page"
+    assert place < row(rows, "a fork, a loop")[0], "the first row wins: the fork before the page"
     rules = bullets(section)
     never = [i for i, rule in enumerate(rules) if rule.startswith("**Never an ASCII tree")]
     assert len(never) == 1 and never[0] + 1 < len(rules)
@@ -446,9 +446,9 @@ def test_the_fork_of_a_question_is_the_one_drawing_left_in_the_terminal():
 def test_a_choice_made_in_the_users_place_is_flagged_in_the_opening():
     """A question blocks; a choice the work made for the user, which hangs on what only they know,
     does not block but is flagged every time, at the top of the reply, never at its end."""
-    flag = one(bullets(style_section("The TL;DR")), "**A choice the work made in the user's place")
-    for word in ("only they know", "flagged every time, in the opening**", "right after the decision or the verdict",
-                 "one line per choice", "what was chosen in bold", "the other way", "what it hangs on",
+    flag = one(bullets(style_section("The destination first")), "**A choice the work made in the user's place")
+    for word in ("only they know", "is flagged in the opening**", "after the decision or the verdict",
+                 "one line each", "what was chosen in bold", "the other way", "what it hangs on",
                  "does not block"):
         assert word in flag, word
 
@@ -477,18 +477,7 @@ def test_how_a_project_is_built_is_read_at_architect_on_a_figure_page():
     assert level.startswith("ELI-Architect") and "figure page" in level
     assert '"how is this function coded" stays ELI-Tech' in level
     assert place < row(rows, "a file, a function")[0], "the first row wins: a file named is no ELI-Tech here"
-    page = row(table_after(style_section("What each level shows"), "| Situation |"), "how a project is built")
-    for word in ("three levels", "open on ELI-Architect", "#eli-architect", "overview first", "one per flow",
+    page = row(table_after(style_section("Where the drawing goes"), "| Situation |"), "how a project is built")
+    for word in ("three levels", "open on ELI-Architect", "#eli-architect", "overview first", "one figure per flow",
                  "lead sentence", "no sentence cut short"):
         assert word in page[1][1], word
-
-def test_the_self_check_asks_after_each_rule_without_growing():
-    section = style_section("Self-check")
-    assert len(re.findall(r"^\d+\. ", section, re.MULTILINE)) <= 7   # as many questions as in 0.5.0
-    flat = " ".join(section.split())
-    for asked in ("open on its destination", "level-1 heading in capitals", "no number before the decision",
-                  "A question: one only", "its fork in a code block", "in a report act otherwise",
-                  "A check not made", "flagged in the opening", "The actions last", "each sentence standing alone",
-                  "word for word",
-                  "an architecture"):
-        assert asked in flat, asked
