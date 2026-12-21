@@ -79,6 +79,8 @@ path** (`data-tone`). Both mean the same at every level of a page.
 
 ## 5. The text
 
+**Write in the reader's language**, the page and the reply that hands it over: a request in
+French gets a French page and a French reply, though this skill is written in English.
 Every label reads **on its own** ("The server builds the recipe", not "build"). An uncommon word
 or abbreviation is defined at its first appearance in each level:
 `<span class="term" tabindex="0" data-def="the definition">word</span>`. Technical words stay as

@@ -407,6 +407,10 @@ def test_a_question_asks_one_thing_and_says_why_it_needs_the_user():
     paragraphs = [" ".join(p.split()) for p in section.split("\n\n")]
     question = one(paragraphs, "**A question asks one thing**")
     assert "the one that blocks most" in question and "the others wait, unasked, until it is answered" in question
+    # dropped by the less-is-more refactor, and the question-asked eval then listed the other two
+    # questions and asked for the code too (2026-12-21)
+    assert "not listed, not announced for later" in question
+    assert "nothing else is asked of the user in the same reply" in question
     steps = ["its fork", "only what sets it apart", "numbers after", "why it needs the user",
              "the recommendation and what applies without an answer"]
     places = [question.find(step) for step in steps]
@@ -447,7 +451,7 @@ def test_a_choice_made_in_the_users_place_is_flagged_in_the_opening():
     """A question blocks; a choice the work made for the user, which hangs on what only they know,
     does not block but is flagged every time, at the top of the reply, never at its end."""
     flag = one(bullets(style_section("The destination first")), "**A choice the work made in the user's place")
-    for word in ("only they know", "is flagged in the opening**", "after the decision or the verdict",
+    for word in ("only they know", "is flagged every time, in the opening**", "right after the decision or the verdict",
                  "one line each", "what was chosen in bold", "the other way", "what it hangs on",
                  "does not block"):
         assert word in flag, word
@@ -481,3 +485,18 @@ def test_how_a_project_is_built_is_read_at_architect_on_a_figure_page():
     for word in ("three levels", "open on ELI-Architect", "#eli-architect", "overview first", "one figure per flow",
                  "lead sentence", "no sentence cut short"):
         assert word in page[1][1], word
+
+
+def test_a_reply_follows_the_users_language_not_the_styles():
+    """The style is written in English; a French question still gets a French answer. Without the
+    example, draw-on-request answered a French request in English (2026-12-21)."""
+    text = " ".join(STYLE.read_text(encoding="utf-8").split())
+    assert "**Reply in the user's language**, whatever the language of this style" in text
+    assert "a question in French gets a French answer" in text
+
+
+def test_a_figure_is_written_in_the_readers_language():
+    """Dropped from the figures skill by the less-is-more refactor: draw-on-request then answered
+    a French request in English two runs out of five, against none on main (2026-12-21)."""
+    text = " ".join((REPO / "skills" / "figures" / "SKILL.md").read_text(encoding="utf-8").split())
+    assert "**Write in the reader's language**, the page and the reply that hands it over" in text

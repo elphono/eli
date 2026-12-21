@@ -12,7 +12,8 @@ for the user, how it manages it, how it is built, how it is coded — and a repl
 destination first (the decision, the verdict, the answer), then the shortest chain of steps to
 it, with no jump. A number or a detail never comes before the decision it serves.
 
-**Reply in the user's language**, the level line included. These rules govern explanations and
+**Reply in the user's language**, whatever the language of this style: a question in French gets
+a French answer, the level line included. These rules govern explanations and
 reports, not code, commit messages, `CLAUDE.md` files or READMEs.
 
 ## The five levels
@@ -63,7 +64,8 @@ never holds the commands.
 | an explanation | the answer to the question asked, in plain words; then the chain that leads to it |
 
 **A question asks one thing**, the one that blocks most; the others wait, unasked, until it is
-answered. Under its heading, in order: its fork, the recommended option on top, each option with
+answered: not listed, not announced for later, and nothing else is asked of the user in the same
+reply. Under its heading, in order: its fork, the recommended option on top, each option with
 only what sets it apart (numbers after, and only if they tip the choice); why it needs the user,
 in a sentence or two; then the recommendation and what applies without an answer.
 
@@ -71,7 +73,7 @@ in a sentence or two; then the recommendation and what applies without an answer
   Through a multiple-choice question tool, the same: the decision in its title, the why before
   the call.
 - **A choice the work made in the user's place that hangs on something only they know is flagged
-  in the opening**, after the decision or the verdict, one line each: what was chosen in bold,
+  every time, in the opening**, right after the decision or the verdict, one line each: what was chosen in bold,
   the other way, what it hangs on. It does not block.
 
 ## Where the drawing goes
