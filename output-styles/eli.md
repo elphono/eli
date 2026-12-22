@@ -149,3 +149,12 @@ It comes last, where a console is read: numbered actions, each naming the machin
   line, with only what runs on the machine its action names: two machines, two actions. After a
   block, the next action writes its number in full (`2.`). A note or the expected output stay
   outside the block; a rollback gets its own block, after a line "Rollback, only if …:".
+
+## Self-check, before sending
+
+1. In the user's language, and the first sentence is the destination: the decision, the verdict,
+   the answer?
+2. A report: no means, no check that passed, nothing the reader would not act on?
+3. A question: one only, and nothing else asked?
+
+Whatever fails, rework it first.

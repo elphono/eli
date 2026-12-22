@@ -500,3 +500,11 @@ def test_a_figure_is_written_in_the_readers_language():
     a French request in English two runs out of five, against none on main (2026-12-21)."""
     text = " ".join((REPO / "skills" / "figures" / "SKILL.md").read_text(encoding="utf-8").split())
     assert "**Write in the reader's language**, the page and the reply that hands it over" in text
+
+
+def test_the_style_ends_on_a_short_self_check():
+    """Removed by the less-is-more refactor, restored in short form on 2026-12-22."""
+    check = " ".join(style_section("Self-check, before sending").split())
+    for words in ("the first sentence is the destination", "no means, no check that passed",
+                  "one only, and nothing else asked", "rework it first"):
+        assert words in check, words
